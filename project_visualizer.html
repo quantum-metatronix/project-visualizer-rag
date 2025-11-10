@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Topic Visualizer</title>
+    <link rel="stylesheet" href="https://unpkg.com/@carbon/styles@1.46.0/css/styles.css">
+    <script src="https://unpkg.com/@carbon/web-components@2.8.0/dist/carbon-web-components.js"></script>
+    <style>
+        :root {
+            --cds-background: #161616;
+            --cds-layer: #262626;
+            --cds-layer-accent: #393939;
+            --cds-layer-accent-02: #4c4c4c;
+            --cds-field: #393939;
+            --cds-text-primary: #f4f4f4;
+            --cds-text-secondary: #c6c6c6;
+            --cds-text-helper: #8d8d8d;
+            --cds-border-subtle: #393939;
+            --cds-border-strong: #6f6f6f;
+            --cds-focus: #0f62fe;
+            --cds-interactive: #0f62fe;
+            --cds-support-success: #24a148;
+            --cds-support-warning: #f1c21b;
+            --cds-support-error: #da1e28;
+            --cds-support-info: #4589ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--cds-background);
+            color: var(--cds-text-primary);
+            min-height: 100vh;
+            padding: 2rem;
+            line-height: 1.5;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: var(--cds-layer);
+            border-radius: 8px;
+            padding: 3rem;
+            border: 1px solid var(--cds-border-subtle);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--cds-border-subtle);
+        }
+        
+        .header h1 {
+            color: var(--cds-text-primary);
+            font-size: 2.625rem;
+            font-weight: 400;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            color: var(--cds-text-secondary);
+            font-size: 1.125rem;
+            margin-top: 0.5rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--cds-border-subtle);
+            border-radius: 4px;
+            background-color: var(--cds-field);
+            color: var(--cds-text-primary);
+            font-size: 0.875rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.11s cubic-bezier(0.2, 0, 0.38, 0.9);
+        }
+
+        .search-input:focus {
+            border-color: var(--cds-focus);
+            box-shadow: inset 0 0 0 1px var(--cds-focus);
+        }
+
+        .search-input::placeholder {
+            color: var(--cds-text-helper);
+        }
+
+        .filter-select {
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--cds-border-subtle);
+            border-radius: 4px;
+            background-color: var(--cds-field);
+            color: var(--cds-text-primary);
+            font-size: 0.875rem;
+            font-family: inherit;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background-color: var(--cds-layer-accent);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--cds-border-subtle);
+        }
+        
+        .stat-number {
+            font-size: 2.25rem;
+            font-weight: 300;
+            color: var(--cds-interactive);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: var(--cds-text-secondary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .project-card {
+            background-color: var(--cds-layer-accent);
+            border-radius: 8px;
+            padding: 1.5rem;
+            border-left: 4px solid var(--cds-interactive);
+            cursor: pointer;
+            transition: all 0.11s cubic-bezier(0.2, 0, 0.38, 0.9);
+            border: 1px solid var(--cds-border-subtle);
+            position: relative;
+        }
+        
+        .project-card:hover {
+            background-color: var(--cds-layer-accent-02);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+        
+        .project-title {
+            font-weight: 400;
+            color: var(--cds-text-primary);
+            font-size: 1.125rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .project-topic {
+            color: var(--cds-text-helper);
+            font-size: 0.875rem;
+            font-style: italic;
+        }
+
+        .conversation-count {
+            background-color: var(--cds-interactive);
+            color: #ffffff;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 400;
+            white-space: nowrap;
+        }
+        
+        .project-conversations {
+            margin-bottom: 1rem;
+        }
+
+        .conversations-label {
+            color: var(--cds-text-secondary);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        .conversation-list {
+            max-height: 120px;
+            overflow-y: auto;
+            font-size: 0.875rem;
+            color: var(--cds-text-secondary);
+            line-height: 1.4;
+        }
+
+        .conversation-item {
+            padding: 0.25rem 0;
+            border-bottom: 1px solid var(--cds-border-subtle);
+        }
+
+        .conversation-item:last-child {
+            border-bottom: none;
+        }
+        
+        .project-recommendations {
+            font-size: 0.875rem;
+            color: var(--cds-text-primary);
+            background-color: var(--cds-layer);
+            padding: 1rem;
+            border-radius: 4px;
+            border-left: 3px solid var(--cds-support-success);
+        }
+
+        .recommendations-label {
+            color: var(--cds-support-success);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .project-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(22, 22, 22, 0.9);
+            z-index: 9999;
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: var(--cds-layer);
+            border-radius: 8px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid var(--cds-border-subtle);
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--cds-text-secondary);
+            width: 2rem;
+            height: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .close-btn:hover {
+            background-color: var(--cds-layer-accent);
+            color: var(--cds-text-primary);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--cds-text-primary);
+            margin-bottom: 1rem;
+            padding-right: 3rem;
+        }
+
+        .modal-topic {
+            color: var(--cds-interactive);
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-section {
+            margin-bottom: 2rem;
+        }
+
+        .modal-section h3 {
+            color: var(--cds-text-primary);
+            font-size: 1.125rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--cds-border-subtle);
+            padding-bottom: 0.5rem;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: var(--cds-text-secondary);
+        }
+
+        .no-results h3 {
+            margin-bottom: 1rem;
+            color: var(--cds-text-helper);
+        }
+
+        .topic-colors {
+            --ai-color: #0f62fe;
+            --web-color: #24a148;
+            --data-color: #f1c21b;
+            --mobile-color: #da1e28;
+            --blockchain-color: #8a3ffc;
+            --cloud-color: #4589ff;
+            --security-color: #ff832b;
+            --finance-color: #42be65;
+            --other-color: #6f6f6f;
+        }
+
+        .project-card[data-topic*="AI"] { border-left-color: var(--ai-color); }
+        .project-card[data-topic*="Web"] { border-left-color: var(--web-color); }
+        .project-card[data-topic*="Data"] { border-left-color: var(--data-color); }
+        .project-card[data-topic*="Mobile"] { border-left-color: var(--mobile-color); }
+        .project-card[data-topic*="Blockchain"] { border-left-color: var(--blockchain-color); }
+        .project-card[data-topic*="Cloud"] { border-left-color: var(--cloud-color); }
+        .project-card[data-topic*="Cybersecurity"] { border-left-color: var(--security-color); }
+        .project-card[data-topic*="Financial"] { border-left-color: var(--finance-color); }
+        .project-card[data-topic*="Horse Racing"] { border-left-color: var(--finance-color); }
+
+        .upload-section {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .upload-status {
+            background-color: var(--cds-layer-accent);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--cds-border-subtle);
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--cds-border-subtle);
+        }
+
+        .status-header h3 {
+            color: var(--cds-text-primary);
+            margin: 0;
+        }
+
+        .file-count {
+            background-color: var(--cds-interactive);
+            color: #ffffff;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+        }
+
+        .file-list {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background-color: var(--cds-layer);
+            border-radius: 4px;
+            border: 1px solid var(--cds-border-subtle);
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .file-icon {
+            width: 1.5rem;
+            height: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--cds-interactive);
+            color: #ffffff;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .file-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .file-name {
+            color: var(--cds-text-primary);
+            font-size: 0.875rem;
+        }
+
+        .file-size {
+            color: var(--cds-text-helper);
+            font-size: 0.75rem;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .file-action-btn {
+            padding: 0.25rem 0.5rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            background-color: var(--cds-layer-accent-02);
+            color: var(--cds-text-secondary);
+            transition: all 0.11s cubic-bezier(0.2, 0, 0.38, 0.9);
+        }
+
+        .file-action-btn:hover {
+            background-color: var(--cds-interactive);
+            color: #ffffff;
+        }
+
+        .duckdb-panel {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 500px;
+            height: 100vh;
+            background-color: var(--cds-layer);
+            border-left: 1px solid var(--cds-border-subtle);
+            z-index: 10000;
+            transition: right 0.3s cubic-bezier(0.2, 0, 0.38, 0.9);
+            overflow-y: auto;
+        }
+
+        .duckdb-panel.open {
+            right: 0;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--cds-border-subtle);
+            background-color: var(--cds-layer-accent);
+        }
+
+        .panel-header h3 {
+            color: var(--cds-text-primary);
+            margin: 0;
+        }
+
+        .close-panel-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--cds-text-secondary);
+            width: 2rem;
+            height: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .close-panel-btn:hover {
+            background-color: var(--cds-layer-accent-02);
+            color: var(--cds-text-primary);
+        }
+
+        .panel-content {
+            padding: 1.5rem;
+        }
+
+        .panel-content h4 {
+            color: var(--cds-text-primary);
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        .export-options, .rag-options, .connection-settings, .export-actions, .export-log {
+            margin-bottom: 2rem;
+        }
+
+        .format-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .format-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--cds-border-subtle);
+            border-radius: 4px;
+            background-color: var(--cds-layer-accent);
+            color: var(--cds-text-secondary);
+            cursor: pointer;
+            transition: all 0.11s cubic-bezier(0.2, 0, 0.38, 0.9);
+            font-size: 0.875rem;
+        }
+
+        .format-btn.active, .format-btn:hover {
+            background-color: var(--cds-interactive);
+            color: #ffffff;
+            border-color: var(--cds-interactive);
+        }
+
+        .rag-settings {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .rag-settings label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--cds-text-primary);
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+
+        .rag-settings input[type="checkbox"] {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        .db-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--cds-border-subtle);
+            border-radius: 4px;
+            background-color: var(--cds-field);
+            color: var(--cds-text-primary);
+            font-size: 0.875rem;
+            font-family: 'IBM Plex Mono', monospace;
+            margin-bottom: 0.75rem;
+            outline: none;
+            transition: border-color 0.11s cubic-bezier(0.2, 0, 0.38, 0.9);
+        }
+
+        .db-input:focus {
+            border-color: var(--cds-focus);
+            box-shadow: inset 0 0 0 1px var(--cds-focus);
+        }
+
+        .export-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .export-log {
+            background-color: var(--cds-layer-accent);
+            border-radius: 4px;
+            padding: 1rem;
+            border: 1px solid var(--cds-border-subtle);
+        }
+
+        .log-content {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--cds-text-secondary);
+            max-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .panel-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(22, 22, 22, 0.5);
+            z-index: 9999;
+            display: none;
+        }
+
+        .panel-overlay.active {
+            display: block;
+        }
+            body {
+                padding: 1rem;
+            }
+            
+            .container {
+                padding: 1.5rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-container {
+                max-width: none;
+            }
+            
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Project Topic Visualizer</h1>
+            <p>Extracted from Copilot Activity History - 21 Projects Across Multiple Domains</p>
+        </div>
+
+        <div class="stats" id="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="total-projects">21</div>
+                <div class="stat-label">Total Projects</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="total-conversations">0</div>
+                <div class="stat-label">Conversations</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="unique-topics">0</div>
+                <div class="stat-label">Unique Topics</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avg-conversations">0</div>
+                <div class="stat-label">Avg per Project</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="search-container">
+                <input type="text" class="search-input" id="search-input" placeholder="Search projects, topics, or conversations...">
+            </div>
+            <select class="filter-select" id="topic-filter">
+                <option value="">All Topics</option>
+            </select>
+            <div class="upload-section">
+                <input type="file" id="file-upload" multiple accept=".txt,.md,.html,.csv,.json,.xml,.pdf,.docx,.xlsx,.parquet,.sql,.py,.js,.cpp,.java,.go,.rs,.php,.rb,.swift,.kt,.ts,.yaml,.yml,.toml,.ini,.log" style="display: none;">
+                <button class="btn btn-secondary" onclick="document.getElementById('file-upload').click()">
+                    📁 Upload Files
+                </button>
+                <button class="btn btn-primary" onclick="exportToDuckDB()" id="export-btn" disabled>
+                    🦆 Export to DuckDB
+                </button>
+            </div>
+        </div>
+
+        <!-- File Upload Status -->
+        <div class="upload-status" id="upload-status" style="display: none;">
+            <div class="status-header">
+                <h3>📂 Uploaded Files</h3>
+                <span class="file-count" id="file-count">0 files</span>
+            </div>
+            <div class="file-list" id="file-list"></div>
+        </div>
+
+        <!-- DuckDB Integration Panel -->
+        <div class="duckdb-panel" id="duckdb-panel" style="display: none;">
+            <div class="panel-header">
+                <h3>🦆 DuckDB Integration & RAG Pipeline</h3>
+                <button class="close-panel-btn" onclick="closeDuckDBPanel()">&times;</button>
+            </div>
+            <div class="panel-content">
+                <div class="export-options">
+                    <h4>Export Format</h4>
+                    <div class="format-buttons">
+                        <button class="format-btn active" data-format="parquet">Parquet</button>
+                        <button class="format-btn" data-format="csv">CSV</button>
+                        <button class="format-btn" data-format="json">JSON</button>
+                        <button class="format-btn" data-format="arrow">Arrow</button>
+                    </div>
+                </div>
+                
+                <div class="rag-options">
+                    <h4>RAG Configuration</h4>
+                    <div class="rag-settings">
+                        <label>
+                            <input type="checkbox" id="enable-embeddings" checked>
+                            Generate Text Embeddings
+                        </label>
+                        <label>
+                            <input type="checkbox" id="enable-chunking" checked>
+                            Enable Document Chunking
+                        </label>
+                        <label>
+                            <input type="checkbox" id="enable-metadata" checked>
+                            Extract Metadata
+                        </label>
+                    </div>
+                </div>
+
+                <div class="connection-settings">
+                    <h4>DuckDB Connection</h4>
+                    <input type="text" class="db-input" id="db-path" placeholder="Database path (e.g., ./projects.duckdb)" value="./projects_rag.duckdb">
+                    <input type="text" class="db-input" id="table-name" placeholder="Table name" value="project_documents">
+                </div>
+
+                <div class="export-actions">
+                    <button class="btn btn-primary" onclick="executeExport()">
+                        🚀 Execute Export
+                    </button>
+                    <button class="btn btn-secondary" onclick="previewSchema()">
+                        👁️ Preview Schema
+                    </button>
+                </div>
+
+                <div class="export-log" id="export-log">
+                    <h4>Export Log</h4>
+                    <div class="log-content" id="log-content">
+                        Ready to export data to DuckDB...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="projects-grid" id="projects-grid">
+            <!-- Projects will be dynamically loaded here -->
+        </div>
+
+        <div class="no-results" id="no-results" style="display: none;">
+            <h3>No projects found</h3>
+            <p>Try adjusting your search terms or filters</p>
+        </div>
+    </div>
+
+    <!-- Project Detail Modal -->
+    <div class="project-modal" id="project-modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <h2 class="modal-title" id="modal-title"></h2>
+            <div class="modal-topic" id="modal-topic"></div>
+            
+            <div class="modal-section">
+                <h3>Conversations</h3>
+                <div id="modal-conversations"></div>
+            </div>
+            
+            <div class="modal-section">
+                <h3>Recommendations</h3>
+                <div id="modal-recommendations"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Project data will be loaded here
+        let projectsData = [];
+        let filteredProjects = [];
+
+        // Load project data from the complete dataset
+        async function loadProjectData() {
+            try {
+                // Load the complete projects data
+                projectsData = [
+                    {
+                        "name": "termux_cxx_operations_project",
+                        "topic": "Termux/CXX Operations",
+                        "conversations": [
+                            "Copying Files and SSH Access via Termux and CXX",
+                            "Installing DuckDB-WASM on Android via Termux"
+                        ],
+                        "recommendations": "Automate file copy and SSH tasks with shell scripts. Explore using DuckDB-WASM for in-app analytics on Android.",
+                        "codeGenerated": true,
+                        "technologies": ["Shell", "SSH", "DuckDB-WASM", "Android"]
+                    },
+                    {
+                        "name": "cloud_infrastructure_gcp_project",
+                        "topic": "Cloud Infrastructure/GCP",
+                        "conversations": [
+                            "Python File Consolidation and Agent Coordination Using GCloud VM",
+                            "Integrating Termius with Gcloud and Snippet Hosting Setup"
+                        ],
+                        "recommendations": "Use GCloud VM for centralized file management and agent coordination. Integrate Termius for efficient SSH and snippet management.",
+                        "codeGenerated": true,
+                        "technologies": ["Flask", "GCP", "Python", "SSH", "VM Management"]
+                    },
+                    {
+                        "name": "ai_agentic_systems_project",
+                        "topic": "AI/Agentic Systems",
+                        "conversations": [
+                            "GenAI Template for Business Automation",
+                            "Preparing Files for AI-Powered Code and Log Organization",
+                            "Complaint About Gold Weight Fraud at Franchise",
+                            "Free Cloud Service Offers and Azure Details",
+                            "Coordinating Modular AI Projects and Agentic Models",
+                            "Plan for Agentic Studio App Development",
+                            "AI Aggregation Platform Plan & Workflow",
+                            "C-Based Modular AI System for Android",
+                            "Building a Modular AI-Native OS System",
+                            "Blueprint for AI System Prompt Optimization",
+                            "Automated Tabgold Scraping System and Horse Racing Project Details",
+                            "Comparison of GitHub Copilot and AI Assistant"
+                        ],
+                        "recommendations": "Develop a modular AI-native OS. Create an AI aggregation platform. Build a C-based modular AI system for Android. Optimize AI system prompts.",
+                        "codeGenerated": true,
+                        "technologies": ["React", "AI/ML", "Agent Systems", "Dashboard", "Tailwind CSS"]
+                    },
+                    {
+                        "name": "horse_racing_analytics_project",
+                        "topic": "Horse Racing Analytics",
+                        "conversations": [
+                            "Horse Racing Betting Template Creation",
+                            "Horse Racing Database Schema Design",
+                            "Integrating Tabgold API and Scraping Tools for Betting System",
+                            "Comprehensive Horse Racing Selection System"
+                        ],
+                        "recommendations": "Build a comprehensive horse racing selection system. Create a betting template. Design a database schema. Integrate Tabgold API and scraping tools.",
+                        "codeGenerated": true,
+                        "technologies": ["Flask", "SQLAlchemy", "Python", "Analytics", "Tabgold API", "Monte Carlo", "Machine Learning"]
+                    },
+                    {
+                        "name": "web_development_project",
+                        "topic": "Web Development",
+                        "conversations": [
+                            "Vision for AI-Powered Website Builder"
+                        ],
+                        "recommendations": "Create an AI-powered website builder that leverages WASM microservices and a flexible backend.",
+                        "codeGenerated": true,
+                        "technologies": ["Python", "OpenAI API", "WASM", "Website Builder", "CLI"]
+                    },
+                    {
+                        "name": "application_development_project",
+                        "topic": "Application Development",
+                        "conversations": [
+                            "Python IDEs for Android",
+                            "C++ GUI App for Horse Form Reader"
+                        ],
+                        "recommendations": "Develop a C++ GUI application for horse form reading. Explore Python IDE options for Android development.",
+                        "codeGenerated": true,
+                        "technologies": ["C++", "GUI", "Horse Racing", "Analytics", "Makefile"]
+                    },
+                    {
+                        "name": "blockchain_web3_project",
+                        "topic": "Blockchain/Web3",
+                        "conversations": [
+                            "Smart Contract Definition and Examples"
+                        ],
+                        "recommendations": "Create a resource to explain and provide examples of smart contracts.",
+                        "codeGenerated": true,
+                        "technologies": ["Solidity", "Smart Contracts", "Web3", "Blockchain", "ERC20", "NFT"]
+                    },
+                    {
+                        "name": "business_automation_strategy_project",
+                        "topic": "Business Automation/Strategy",
+                        "conversations": [
+                            "Modular Insurance Ecosystem Strategy and CI/CD Workflow Planning"
+                        ],
+                        "recommendations": "Design and implement a modular insurance ecosystem. Plan and automate the CI/CD workflow.",
+                        "codeGenerated": false,
+                        "technologies": ["Strategy", "CI/CD", "Insurance"]
+                    },
+                    {
+                        "name": "financial_analysis_project",
+                        "topic": "Financial Analysis",
+                        "conversations": [
+                            "Credit Score and Mortgage Strategy"
+                        ],
+                        "recommendations": "Build a tool to analyze credit scores and devise mortgage strategies.",
+                        "codeGenerated": false,
+                        "technologies": ["Finance", "Credit Analysis", "Mortgage"]
+                    },
+                    {
+                        "name": "fraud_detection_ethics_project",
+                        "topic": "Fraud Detection/Ethics",
+                        "conversations": [
+                            "Fixing a Rigged Jeweler's Scale"
+                        ],
+                        "recommendations": "Develop a system to detect and prevent fraud in weighing systems.",
+                        "codeGenerated": false,
+                        "technologies": ["Fraud Detection", "Ethics", "Weighing Systems"]
+                    },
+                    {
+                        "name": "psychology_ethics_project",
+                        "topic": "Psychology/Ethics",
+                        "conversations": [
+                            "Psychological Terms for Manipulation and Conditioning Scenarios"
+                        ],
+                        "recommendations": "Create a knowledge base or tool to identify and understand psychological manipulation and conditioning techniques.",
+                        "codeGenerated": false,
+                        "technologies": ["Psychology", "Ethics", "Knowledge Base"]
+                    },
+                    {
+                        "name": "social_regulatory_issues_project",
+                        "topic": "Social/Regulatory Issues",
+                        "conversations": [
+                            "Strategic Website Structure for Gambling Reform Platform",
+                            "Consulting for South African Gambling Industry Reform"
+                        ],
+                        "recommendations": "Develop a platform for gambling reform advocacy. Provide consulting services for the South African gambling industry.",
+                        "codeGenerated": false,
+                        "technologies": ["Regulatory", "Gambling Reform", "South Africa"]
+                    },
+                    {
+                        "name": "cybersecurity_project",
+                        "topic": "Cybersecurity",
+                        "conversations": [
+                            "Cybersecurity Company Branding and Strategy"
+                        ],
+                        "recommendations": "Develop a strong brand and strategy for a cybersecurity company.",
+                        "codeGenerated": false,
+                        "technologies": ["Cybersecurity", "Branding", "Strategy"]
+                    },
+                    {
+                        "name": "mobile_applications_project",
+                        "topic": "Mobile Applications",
+                        "conversations": [
+                            "Technology and Safety of Walkie-Talkie Apps for Android",
+                            "Adjusting Voice Playback Settings"
+                        ],
+                        "recommendations": "Develop a secure walkie-talkie application for Android. Create a tool for adjusting voice playback settings.",
+                        "codeGenerated": false,
+                        "technologies": ["Android", "Mobile Apps", "Walkie-Talkie", "Voice"]
+                    },
+                    {
+                        "name": "data_management_project",
+                        "topic": "Data Management",
+                        "conversations": [
+                            "Automating Database Workflow with Modern Tools",
+                            "Database Milestone for RDDI Project",
+                            "Efficient Data Integration and R Modeling Instructions"
+                        ],
+                        "recommendations": "Automate database workflows using modern tools. Achieve database milestones for the RDDI project. Implement efficient data integration and R modeling.",
+                        "codeGenerated": false,
+                        "technologies": ["Database", "R", "Data Integration", "Automation"]
+                    },
+                    {
+                        "name": "networking_project",
+                        "topic": "Networking",
+                        "conversations": [
+                            "Using Netstat for Network Statistics"
+                        ],
+                        "recommendations": "Develop a tool to monitor and analyze network statistics using netstat.",
+                        "codeGenerated": false,
+                        "technologies": ["Networking", "Netstat", "Monitoring"]
+                    },
+                    {
+                        "name": "finance_collectibles_project",
+                        "topic": "Finance/Collectibles",
+                        "conversations": [
+                            "Hidden Value in Coins"
+                        ],
+                        "recommendations": "Create a tool to identify and value hidden features in coins.",
+                        "codeGenerated": false,
+                        "technologies": ["Finance", "Collectibles", "Coin Valuation"]
+                    },
+                    {
+                        "name": "wasm_microservices_project",
+                        "topic": "WASM Microservices",
+                        "conversations": [
+                            "Spina Zonke Gaming Tips"
+                        ],
+                        "recommendations": "Develop a WASM-based microservice for providing gaming tips.",
+                        "codeGenerated": false,
+                        "technologies": ["WASM", "Microservices", "Gaming", "Spin"]
+                    },
+                    {
+                        "name": "gemology_project",
+                        "topic": "Gemology",
+                        "conversations": [
+                            "Apps for Diamond Identification"
+                        ],
+                        "recommendations": "Develop an application for diamond identification.",
+                        "codeGenerated": false,
+                        "technologies": ["Gemology", "Diamond Identification", "Mobile Apps"]
+                    },
+                    {
+                        "name": "miscellaneous_general_knowledge_project",
+                        "topic": "Miscellaneous/General Knowledge",
+                        "conversations": [
+                            "Rothschild Family in London",
+                            "Discussion on Israel's Security Concerns",
+                            "Coca Plants and African Coca-Tree in South Africa",
+                            "The Tragic Tale of Nolen Musketeer"
+                        ],
+                        "recommendations": "This is a catch-all for miscellaneous topics. Review for any potential new projects or ideas.",
+                        "codeGenerated": false,
+                        "technologies": ["General Knowledge", "Research"]
+                    },
+                    {
+                        "name": "other_project",
+                        "topic": "Other",
+                        "conversations": [
+                            "Hosting Google Sites and Cloud Reseller Insights",
+                            "Installing DuckDB on Android Options",
+                            "Understanding Agendas and Strategic Clarity",
+                            "Kotlin IDE and Clipboard Auto-Paste Concept Conversion to C++",
+                            "Comparison of Design Systems",
+                            "Addressing Online Gambling Accountability and African Regulation Ideas",
+                            "Legal Implications of Knowingly Transmitting Diseases",
+                            "Addressing Political Misrepresentation and Identity Concerns",
+                            "Societal Challenges and Gentrification Discussion",
+                            "Security Framework and Website Creation Ideas",
+                            "Horse Pedigree and Racing Index Tool Design"
+                        ],
+                        "recommendations": "This is a catch-all for miscellaneous topics. Review for any potential new projects or ideas.",
+                        "codeGenerated": false,
+                        "technologies": ["Various"]
+                    }
+                ];
+
+                filteredProjects = [...projectsData];
+                updateStats();
+                populateTopicFilter();
+                renderProjects();
+            } catch (error) {
+                console.error('Error loading project data:', error);
+            }
+        }
+
+        function updateStats() {
+            const totalProjects = projectsData.length;
+            const totalConversations = projectsData.reduce((sum, project) => sum + project.conversations.length, 0);
+            const uniqueTopics = new Set(projectsData.map(p => p.topic)).size;
+            const avgConversations = Math.round(totalConversations / totalProjects);
+
+            document.getElementById('total-projects').textContent = totalProjects;
+            document.getElementById('total-conversations').textContent = totalConversations;
+            document.getElementById('unique-topics').textContent = uniqueTopics;
+            document.getElementById('avg-conversations').textContent = avgConversations;
+        }
+
+        function populateTopicFilter() {
+            const topics = [...new Set(projectsData.map(p => p.topic))].sort();
+            const select = document.getElementById('topic-filter');
+            
+            topics.forEach(topic => {
+                const option = document.createElement('option');
+                option.value = topic;
+                option.textContent = topic;
+                select.appendChild(option);
+            });
+        }
+
+        function renderProjects() {
+            const grid = document.getElementById('projects-grid');
+            const noResults = document.getElementById('no-results');
+            
+            if (filteredProjects.length === 0) {
+                grid.style.display = 'none';
+                noResults.style.display = 'block';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            noResults.style.display = 'none';
+            
+            grid.innerHTML = filteredProjects.map(project => `
+                <div class="project-card" data-topic="${project.topic}" onclick="openModal('${project.name}')">
+                    <div class="project-header">
+                        <div>
+                            <div class="project-title">${formatProjectName(project.name)}</div>
+                            <div class="project-topic">${project.topic}</div>
+                        </div>
+                        <div class="conversation-count">${project.conversations.length} conversations</div>
+                    </div>
+                    
+                    <div class="project-conversations">
+                        <div class="conversations-label">Recent Conversations</div>
+                        <div class="conversation-list">
+                            ${project.conversations.slice(0, 3).map(conv => `
+                                <div class="conversation-item">${conv}</div>
+                            `).join('')}
+                            ${project.conversations.length > 3 ? `<div class="conversation-item">... and ${project.conversations.length - 3} more</div>` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="project-recommendations">
+                        <div class="recommendations-label">Recommendations</div>
+                        ${project.recommendations || 'No recommendations available'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function formatProjectName(name) {
+            return name.replace(/_/g, ' ').replace(/project$/, '').trim()
+                .split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+        }
+
+        function filterProjects() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const topicFilter = document.getElementById('topic-filter').value;
+            
+            filteredProjects = projectsData.filter(project => {
+                const matchesSearch = !searchTerm || 
+                    project.name.toLowerCase().includes(searchTerm) ||
+                    project.topic.toLowerCase().includes(searchTerm) ||
+                    project.conversations.some(conv => conv.toLowerCase().includes(searchTerm)) ||
+                    (project.recommendations && project.recommendations.toLowerCase().includes(searchTerm));
+                
+                const matchesTopic = !topicFilter || project.topic === topicFilter;
+                
+                return matchesSearch && matchesTopic;
+            });
+            
+            renderProjects();
+        }
+
+        function openModal(projectName) {
+            const project = projectsData.find(p => p.name === projectName);
+            if (!project) return;
+            
+            document.getElementById('modal-title').textContent = formatProjectName(project.name);
+            document.getElementById('modal-topic').textContent = project.topic;
+            
+            document.getElementById('modal-conversations').innerHTML = project.conversations.map(conv => `
+                <div class="conversation-item">${conv}</div>
+            `).join('');
+            
+            document.getElementById('modal-recommendations').textContent = project.recommendations || 'No recommendations available';
+            
+            document.getElementById('project-modal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('project-modal').style.display = 'none';
+        }
+
+        // Event listeners
+        document.getElementById('search-input').addEventListener('input', filterProjects);
+        document.getElementById('topic-filter').addEventListener('change', filterProjects);
+
+        // Close modal when clicking outside
+        document.getElementById('project-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // File upload and DuckDB integration functionality
+        let uploadedFiles = [];
+        let selectedFormat = 'parquet';
+
+        // File upload handling
+        document.getElementById('file-upload').addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+            files.forEach(file => {
+                uploadedFiles.push({
+                    name: file.name,
+                    size: file.size,
+                    type: file.type,
+                    extension: file.name.split('.').pop().toLowerCase(),
+                    content: null,
+                    processed: false
+                });
+            });
+            
+            updateFileDisplay();
+            document.getElementById('export-btn').disabled = uploadedFiles.length === 0;
+            
+            // Process files
+            processUploadedFiles(files);
+        });
+
+        function updateFileDisplay() {
+            const uploadStatus = document.getElementById('upload-status');
+            const fileCount = document.getElementById('file-count');
+            const fileList = document.getElementById('file-list');
+            
+            if (uploadedFiles.length > 0) {
+                uploadStatus.style.display = 'block';
+                fileCount.textContent = `${uploadedFiles.length} files`;
+                
+                fileList.innerHTML = uploadedFiles.map((file, index) => `
+                    <div class="file-item">
+                        <div class="file-info">
+                            <div class="file-icon">${getFileIcon(file.extension)}</div>
+                            <div class="file-details">
+                                <div class="file-name">${file.name}</div>
+                                <div class="file-size">${formatFileSize(file.size)}</div>
+                            </div>
+                        </div>
+                        <div class="file-actions">
+                            <button class="file-action-btn" onclick="previewFile(${index})">Preview</button>
+                            <button class="file-action-btn" onclick="removeFile(${index})">Remove</button>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                uploadStatus.style.display = 'none';
+            }
+        }
+
+        function getFileIcon(extension) {
+            const iconMap = {
+                'txt': 'TXT', 'md': 'MD', 'html': 'HTM', 'csv': 'CSV',
+                'json': 'JSON', 'xml': 'XML', 'pdf': 'PDF', 'docx': 'DOC',
+                'xlsx': 'XLS', 'parquet': 'PQT', 'sql': 'SQL', 'py': 'PY',
+                'js': 'JS', 'cpp': 'C++', 'java': 'JAV', 'go': 'GO',
+                'rs': 'RS', 'php': 'PHP', 'rb': 'RB', 'swift': 'SW',
+                'kt': 'KT', 'ts': 'TS', 'yaml': 'YML', 'yml': 'YML',
+                'toml': 'TML', 'ini': 'INI', 'log': 'LOG'
+            };
+            return iconMap[extension] || 'FILE';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        async function processUploadedFiles(files) {
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const fileIndex = uploadedFiles.findIndex(f => f.name === file.name && f.size === file.size);
+                
+                try {
+                    let content = '';
+                    if (file.type.startsWith('text/') || 
+                        ['txt', 'md', 'html', 'csv', 'json', 'xml', 'sql', 'py', 'js', 'cpp', 'java', 'go', 'rs', 'php', 'rb', 'swift', 'kt', 'ts', 'yaml', 'yml', 'toml', 'ini', 'log'].includes(file.name.split('.').pop().toLowerCase())) {
+                        content = await file.text();
+                    } else {
+                        content = `[Binary file: ${file.name}]`;
+                    }
+                    
+                    uploadedFiles[fileIndex].content = content;
+                    uploadedFiles[fileIndex].processed = true;
+                } catch (error) {
+                    console.error(`Error processing file ${file.name}:`, error);
+                    uploadedFiles[fileIndex].content = `[Error reading file: ${error.message}]`;
+                    uploadedFiles[fileIndex].processed = false;
+                }
+            }
+        }
+
+        function previewFile(index) {
+            const file = uploadedFiles[index];
+            if (file.content) {
+                const modal = document.getElementById('project-modal');
+                document.getElementById('modal-title').textContent = `File Preview: ${file.name}`;
+                document.getElementById('modal-topic').textContent = `Type: ${file.extension.toUpperCase()} | Size: ${formatFileSize(file.size)}`;
+                document.getElementById('modal-conversations').innerHTML = `<pre style="white-space: pre-wrap; font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; max-height: 300px; overflow-y: auto;">${file.content.substring(0, 5000)}${file.content.length > 5000 ? '...\n\n[Content truncated for preview]' : ''}</pre>`;
+                document.getElementById('modal-recommendations').textContent = `File processed: ${file.processed ? 'Successfully' : 'With errors'}`;
+                modal.style.display = 'block';
+            }
+        }
+
+        function removeFile(index) {
+            uploadedFiles.splice(index, 1);
+            updateFileDisplay();
+            document.getElementById('export-btn').disabled = uploadedFiles.length === 0;
+        }
+
+        // DuckDB Export functionality
+        function exportToDuckDB() {
+            const panel = document.getElementById('duckdb-panel');
+            panel.classList.add('open');
+            
+            // Create overlay
+            const overlay = document.createElement('div');
+            overlay.className = 'panel-overlay active';
+            overlay.onclick = closeDuckDBPanel;
+            document.body.appendChild(overlay);
+        }
+
+        function closeDuckDBPanel() {
+            const panel = document.getElementById('duckdb-panel');
+            panel.classList.remove('open');
+            
+            const overlay = document.querySelector('.panel-overlay');
+            if (overlay) {
+                overlay.remove();
+            }
+        }
+
+        // Format selection
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('format-btn')) {
+                document.querySelectorAll('.format-btn').forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                selectedFormat = e.target.dataset.format;
+            }
+        });
+
+        function previewSchema() {
+            const logContent = document.getElementById('log-content');
+            const enableEmbeddings = document.getElementById('enable-embeddings').checked;
+            const enableChunking = document.getElementById('enable-chunking').checked;
+            const enableMetadata = document.getElementById('enable-metadata').checked;
+            
+            let schema = `-- DuckDB Schema Preview for ${selectedFormat.toUpperCase()} export\n\n`;
+            schema += `CREATE TABLE IF NOT EXISTS ${document.getElementById('table-name').value} (\n`;
+            schema += `    id UUID DEFAULT gen_random_uuid(),\n`;
+            schema += `    filename VARCHAR,\n`;
+            schema += `    file_extension VARCHAR,\n`;
+            schema += `    file_size BIGINT,\n`;
+            schema += `    content TEXT,\n`;
+            schema += `    upload_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n`;
+            
+            if (enableMetadata) {
+                schema += `    metadata JSON,\n`;
+                schema += `    file_type VARCHAR,\n`;
+                schema += `    word_count INTEGER,\n`;
+                schema += `    line_count INTEGER,\n`;
+            }
+            
+            if (enableChunking) {
+                schema += `    chunk_id INTEGER,\n`;
+                schema += `    chunk_text TEXT,\n`;
+                schema += `    chunk_size INTEGER,\n`;
+            }
+            
+            if (enableEmbeddings) {
+                schema += `    embedding FLOAT[],\n`;
+                schema += `    embedding_model VARCHAR DEFAULT 'text-embedding-ada-002',\n`;
+            }
+            
+            schema += `    project_context VARCHAR,\n`;
+            schema += `    tags VARCHAR[]\n`;
+            schema += `);\n\n`;
+            
+            schema += `-- Indexes for RAG queries\n`;
+            if (enableEmbeddings) {
+                schema += `CREATE INDEX IF NOT EXISTS idx_embeddings ON ${document.getElementById('table-name').value} USING HNSW (embedding);\n`;
+            }
+            schema += `CREATE INDEX IF NOT EXISTS idx_filename ON ${document.getElementById('table-name').value} (filename);\n`;
+            schema += `CREATE INDEX IF NOT EXISTS idx_file_type ON ${document.getElementById('table-name').value} (file_extension);\n`;
+            schema += `CREATE INDEX IF NOT EXISTS idx_timestamp ON ${document.getElementById('table-name').value} (upload_timestamp);\n\n`;
+            
+            schema += `-- Sample RAG queries\n`;
+            schema += `-- Semantic search (with embeddings):\n`;
+            schema += `-- SELECT filename, content, cosine_similarity(embedding, query_embedding) as similarity\n`;
+            schema += `-- FROM ${document.getElementById('table-name').value}\n`;
+            schema += `-- ORDER BY similarity DESC LIMIT 10;\n\n`;
+            
+            schema += `-- Full-text search:\n`;
+            schema += `-- SELECT filename, content FROM ${document.getElementById('table-name').value}\n`;
+            schema += `-- WHERE content ILIKE '%search_term%';\n`;
+            
+            logContent.textContent = schema;
+        }
+
+        function executeExport() {
+            const logContent = document.getElementById('log-content');
+            const dbPath = document.getElementById('db-path').value;
+            const tableName = document.getElementById('table-name').value;
+            const enableEmbeddings = document.getElementById('enable-embeddings').checked;
+            const enableChunking = document.getElementById('enable-chunking').checked;
+            const enableMetadata = document.getElementById('enable-metadata').checked;
+            
+            let log = `🚀 Starting DuckDB export process...\n`;
+            log += `📁 Database: ${dbPath}\n`;
+            log += `📊 Table: ${tableName}\n`;
+            log += `📄 Format: ${selectedFormat.toUpperCase()}\n`;
+            log += `📝 Files to process: ${uploadedFiles.length}\n\n`;
+            
+            log += `⚙️ Configuration:\n`;
+            log += `   - Text Embeddings: ${enableEmbeddings ? '✅' : '❌'}\n`;
+            log += `   - Document Chunking: ${enableChunking ? '✅' : '❌'}\n`;
+            log += `   - Metadata Extraction: ${enableMetadata ? '✅' : '❌'}\n\n`;
+            
+            // Simulate processing steps
+            log += `🔄 Processing files...\n`;
+            uploadedFiles.forEach((file, index) => {
+                log += `   ${index + 1}. ${file.name} (${formatFileSize(file.size)}) - `;
+                if (file.processed) {
+                    log += `✅ Ready\n`;
+                } else {
+                    log += `⚠️ Processing error\n`;
+                }
+            });
+            
+            log += `\n📦 Export steps:\n`;
+            log += `   1. ✅ Schema validation\n`;
+            log += `   2. 🔄 Creating DuckDB connection...\n`;
+            log += `   3. 🔄 Inserting records...\n`;
+            
+            if (enableEmbeddings) {
+                log += `   4. 🔄 Generating embeddings (OpenAI API)...\n`;
+            }
+            
+            if (enableChunking) {
+                log += `   5. 🔄 Document chunking (512 tokens)...\n`;
+            }
+            
+            log += `   6. 🔄 Exporting to ${selectedFormat.toUpperCase()}...\n`;
+            log += `   7. 🔄 Creating indexes...\n\n`;
+            
+            log += `💾 Export commands (placeholder):\n`;
+            log += `   COPY ${tableName} TO '${dbPath.replace('.duckdb', `.${selectedFormat}`)}' (FORMAT ${selectedFormat.toUpperCase()});\n\n`;
+            
+            log += `🎯 RAG Integration Ready!\n`;
+            log += `   - Vector similarity search enabled\n`;
+            log += `   - Full-text search indexed\n`;
+            log += `   - Metadata filtering available\n\n`;
+            
+            log += `⚠️ Note: This is a placeholder implementation.\n`;
+            log += `   In production, this would:\n`;
+            log += `   - Connect to actual DuckDB instance\n`;
+            log += `   - Process files with proper chunking\n`;
+            log += `   - Generate real embeddings via OpenAI API\n`;
+            log += `   - Export to specified format\n`;
+            log += `   - Set up RAG pipeline components\n`;
+               }
+        
+        // Initialize the application
+        loadProjectData();
+    </script>
+</body>
+</html>

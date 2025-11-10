@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Chat Backup Tool</title>
+    <link rel="stylesheet" href="https://unpkg.com/ @carbon/styles@1.46.0/css/styles.css">
+    <script src="https://unpkg.com/ @carbon/web-components@2.8.0/dist/carbon-web-components.js"></script>
+    <style>
+        :root {
+            --cds-background: #161616;
+            --cds-layer: #262626;
+            --cds-layer-accent: #393939;
+            --cds-layer-accent-02: #4c4c4c;
+            --cds-field: #393939;
+            --cds-text-primary: #f4f4f4;
+            --cds-text-secondary: #c6c6c6;
+            --cds-text-helper: #8d8d8d;
+            --cds-border-subtle: #393939;
+            --cds-border-strong: #6f6f6f;
+            --cds-focus: #0f62fe;
+            --cds-interactive: #0f62fe;
+            --cds-support-success: #24a148;
+            --cds-support-warning: #f1c21b;
+            --cds-support-error: #da1e28;
+            --cds-support-info: #4589ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--cds-background);
+            color: var(--cds-text-primary);
+            min-height: 100vh;
+            padding: 2rem;
+            line-height: 1.5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: var(--cds-layer);
+            border-radius: 8px;
+            padding: 3rem;
+            border: 1px solid var(--cds-border-subtle);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--cds-border-subtle);
+        }
+        
+        .header h1 {
+            color: var(--cds-text-primary);
+            font-size: 2.625rem;
+            font-weight: 400;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            color: var(--cds-text-secondary);
+            font-size: 1.125rem;
+            margin-top: 0.5rem;
+        }
+        
+        .backup-section {
+            background-color: var(--cds-layer-accent);
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--cds-interactive);
+        }
+        
+        .backup-section h3 {
+            color: var(--cds-text-primary);
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+            font-weight: 400;
+        }
+        
+        .chat-input {
+            width: 100%;
+            min-height: 200px;
+            padding: 1rem;
+            border: 1px solid var(--cds-border-subtle);
+            border-radius: 4px;
+            font-family: 'IBM Plex Mono', 'Menlo', 'DejaVu Sans Mono', monospace;
+            font-size: 0.875rem;
+            resize: vertical;
+            transition: border-color 0.11s cubic-bezier(0.2, 0, 0.38, 0.9);
+            background-color: var(--cds-field);
+            color: var(--cds-text-primary);
+            outline: none;
+        }
+        
+        .chat-input:focus {
+            border-color: var(--cds-focus);
+            box-shadow: inset 0 0 0 1px var(--cds-focus);
+        }
+
+        .chat-input::placeholder {
+            color: var(--cds-text-helper);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 0.875rem 1rem;
+            border: none;
+            border-radius: 4px;
+            font-weight: 400;
+            cursor: pointer;
+            transition: all 0.11s cubic-bezier(0.2, 0, 0.38, 0.9);
+            font-size: 0.875rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: inherit;
+            height: 3rem;
+            min-width: 64px;
+            white-space: nowrap;
+        }
+        
+        .btn-primary {
+            background-color: var(--cds-interactive);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: #0050e6;
+        }
+        
+        .btn-secondary {
+            background-color: var(--cds-layer-accent-02);
+            color: var(--cds-text-primary);
+            border: 1px solid var(--cds-border-strong);
+        }
+
+        .btn-secondary:hover {
+            background-color: #525252;
+        }
+        
+        .btn-success {
+            background-color: var(--cds-support-success);
+            color: #ffffff;
+        }
+
+        .btn-success:hover {
+            background-color: #198038;
+        }
+
+        .btn:focus {
+            outline: 2px solid var(--cds-focus);
+            outline-offset: -2px;
+        }
+        
+        .backup-info {
+            background-color: var(--cds-support-info);
+            color: #ffffff;
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+        
+        .backup-info h3 {
+            margin-bottom: 1rem;
+            color: #ffffff;
+            font-weight: 400;
+        }
+        
+        .backup-info ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .backup-info li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        
+        .backup-info li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #42be65;
+            font-weight: bold;
+        }
+        
+        .warning-box {
+            background-color: #393200;
+            border: 1px solid var(--cds-support-warning);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .warning-box h4 {
+            color: var(--cds-support-warning);
+            margin-bottom: 0.75rem;
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .warning-box p {
+            color: var(--cds-text-primary);
+            margin: 0.5rem 0;
+            font-size: 0.875rem;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .stat-card {
+            background-color: var(--cds-layer-accent);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--cds-border-subtle);
+        }
+        
+        .stat-number {
+            font-size: 2.25rem;
+            font-weight: 300;
+            color: var(--cds-interactive);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: var(--cds-text-secondary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        
+        .auto-paste-status {
+            background-color: #24a148;
+            border: 1px solid #42be65;
+            border-radius: 4px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+            color: #ffffff;
+        }
+        
+        .status-indicator {
+            font-size: 0.75rem;
+            width: 8px;
+            height: 8px;
+            background-color: #42be65;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .notebook-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(22, 22, 22, 0.9);
+            z-index: 9999;
+            backdrop-filter: blur(4px);
+        }
+        
+        .notebook-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: var(--cds-layer);
+            border-radius: 8px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 1000px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid var(--cds-border-subtle);
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--cds-text-secondary);
+            width: 2rem;
+            height: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .close-btn:hover {
+            background-color: var(--cds-layer-accent);
+            color: var(--cds-text-primary);
+        }
+        
+        .backup-list {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .backup-item {
+            background-color: var(--cds-layer-accent);
+            border-radius: 8px;
+            padding: 1.5rem;
+            border-left: 4px solid var(--cds-interactive);
+            cursor: pointer;
+            transition: all 0.11s cubic-bezier(0.2, 0, 0.38, 0.9);
+            border: 1px solid var(--cds-border-subtle);
+        }
+        
+        .backup-item:hover {
+            background-color: var(--cds-layer-accent-02);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .backup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+        
+        .backup-title {
+            font-weight: 400;
+            color: var(--cds-text-primary);
+            font-size: 1rem;
+        }
+        
+        .backup-date {
+            color: var(--cds-text-helper);
+            font-size: 0.75rem;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        
+        .backup-stats {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.75rem;
+            color: var(--cds-text-secondary);
+            margin-bottom: 0.75rem;
+        }
+        
+        .backup-preview {
+            font-size: 0.875rem;
+            color: var(--cds-text-secondary);
+            max-height: 60px;
+            overflow: hidden;
+            line-height: 1.4;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        
+        .tag {
+            background-color: var(--cds-interactive);
+            color: #ffffff;
+            padding: 0.125rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-right: 0.5rem;
+            font-weight: 400;
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--cds-border-subtle);
+            border-radius: 4px;
+            background-color: var(--cds-field);
+            color: var(--cds-text-primary);
+            font-size: 0.875rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.11s cubic-bezier(0.2, 0, 0.38, 0.9);
+        }
+
+        .search-input:focus {
+            border-color: var(--cds-focus);
+            box-shadow: inset 0 0 0 1px var(--cds-focus);
+        }
+
+        .search-input::placeholder {
+            color: var(--cds-text-helper);
+        }
+
+        .icon {
+            width: 1rem;
+            height: 1rem;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            
+            .container {
+                padding: 1.5rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                justify-content: center;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .backup-stats {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .backup-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Claude Chat Backup</h1>
+            <p>Secure your conversations across all platforms</p>
+        </div>
+        
+        <div class="backup-info">
+            <h3>Why Backup Your Chats?</h3>
+            <ul>
+                <li>Preserve important conversations and insights</li>
+                <li>Maintain continuity across different Claude apps</li>
+                <li>Create searchable archives of your AI interactions</li>
+                <li>Protect against data loss from third-party apps</li>
+                <li>Export for analysis or documentation purposes</li>
+            </ul>
+        </div>
+        
+        <div class="warning-box">
+            <h4>
+                <span>⚠️</span>
+                Third-Party App Considerations
+            </h4>
+            <p><strong>ChatHub, Nova, and similar apps:</strong></p>
+            <p>• May collect and store your conversation data</p>
+            <p>• Could share data with advertisers or other parties</p>
+            <p>• May not have the same privacy standards as official Anthropic apps</p>
+            <p>• Always review their privacy policies before use</p>
+        </div>
+        
+        <div class="backup-section">
+            <h3>📝 Auto-Paste Detection Active</h3>
+            <div class="auto-paste-status" id="autoStatus">
+                <span class="status-indicator"></span>
+                <span>Monitoring clipboard - Copy any chat and it will appear here automatically</span>
+            </div>
+            <textarea 
+                id="chatContent" 
+                class="chat-input" 
+                placeholder="Auto-paste is active! Copy any chat conversation and it will appear here automatically. You can also manually paste content..."
+            ></textarea>
+            
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="processChat()">
+                    <span>🔍</span>
+                    Process & Analyze
+                </button>
+                <button class="btn btn-secondary" onclick="clearContent()">
+                    <span>🗑️</span>
+                    Clear
+                </button>
+                <button class="btn btn-success" onclick="downloadBackup()">
+                    <span>💾</span>
+                    Download Backup
+                </button>
+                <button class="btn btn-primary" onclick="openNotebook()">
+                    <span>📚</span>
+                    Open Notebook
+                </button>
+            </div>
+        </div>
+        
+        <div id="statsSection" class="stats" style="display: none;">
+            <div class="stat-card">
+                <div class="stat-number" id="messageCount">0</div>
+                <div class="stat-label">Messages</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="wordCount">0</div>
+                <div class="stat-label">Words</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="charCount">0</div>
+                <div class="stat-label">Characters</div>
+            </div>
+        </div>
+        
+        <a id="downloadLink" download="claude-chat-backup.txt"></a>
+        
+        <!-- Notebook Modal -->
+        <div id="notebookModal" class="notebook-modal">
+            <div class="notebook-content">
+                <button class="close-btn" onclick="closeNotebook()">&times;</button>
+                <div class="header">
+                    <h2>📚 Chat Backup Notebook</h2>
+                    <p>Organize and manage your Claude conversation backups</p>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="importBackups()">
+                        <span>📁</span>
+                        Import Backups
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportNotebook()">
+                        <span>💾</span>
+                        Export Notebook
+                    </button>
+                    <button class="btn btn-success" onclick="searchBackups()">
+                        <span>🔍</span>
+                        Search
+                    </button>
+                    <div class="search-container">
+                        <input type="text" id="searchInput" class="search-input" placeholder="Search conversations...">
+                    </div>
+                </div>
+                
+                <div id="backupsList" class="backup-list">
+                    <!-- Backup items will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let processedContent = '';
+        let backupData = JSON.parse(localStorage.getItem('claudeBackups') || '[]');
+        
+        function processChat() {
+            const content = document.getElementById('chatContent').value;
+            if (!content.trim()) {
+                showNotification('Please paste some chat content first!', 'warning');
+                return;
+            }
+            
+            // Basic analysis
+            const lines = content.split('\n').filter(line => line.trim());
+            const words = content.trim().split(/\s+/).length;
+            const chars = content.length;
+            
+            // Rough message estimation (looking for patterns)
+            const messageEstimate = Math.max(
+                (content.match(/Human:/g) || []).length + (content.match(/Claude:/g) || []).length,
+                (content.match(/You:/g) || []).length + (content.match(/Assistant:/g) || []).length,
+                Math.floor(lines.length / 3) // Fallback estimation
+            );
+            
+            // Create processed content with metadata
+            const timestamp = new Date().toISOString();
+            processedContent = `=== CLAUDE CHAT BACKUP ===
+Backup created: ${timestamp}
+Source: Manual paste
+Messages (estimated): ${messageEstimate}
+Word count: ${words}
+Character count: ${chars}
+
+=== CHAT CONTENT ===
+${content}
+
+=== END OF BACKUP ===`;
+            
+            // Update stats
+            document.getElementById('messageCount').textContent = messageEstimate;
+            document.getElementById('wordCount').textContent = words.toLocaleString();
+            document.getElementById('charCount').textContent = chars.toLocaleString();
+            document.getElementById('statsSection').style.display = 'grid';
+            
+            // Store in backup data
+            const backup = {
+                id: Date.now(),
+                title: `Chat Backup ${new Date().toLocaleDateString()}`,
+                date: timestamp,
+                content: content,
+                stats: {
+                    messages: messageEstimate,
+                    words: words,
+                    characters: chars
+                }
+            };
+            
+            backupData.unshift(backup);
+            localStorage.setItem('claudeBackups', JSON.stringify(backupData));
+            
+            showNotification('Chat processed successfully! You can now download the backup.', 'success');
+        }
+        
+        function clearContent() {
+            document.getElementById('chatContent').value = '';
+            document.getElementById('statsSection').style.display = 'none';
+            processedContent = '';
+        }
+        
+        function downloadBackup() {
+            if (!processedContent) {
+                showNotification('Please process your chat content first!', 'warning');
+                return;
+            }
+            
+            const blob = new Blob([processedContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const timestamp = new Date().toISOString().slice(0, 16).replace(/:/g, '-') ;
+            
+            const downloadLink = document.getElementById('downloadLink');
+            downloadLink.href = url;
+            downloadLink.download = `claude-backup-${timestamp}.txt`;
+            downloadLink.click();
+            
+            URL.revokeObjectURL(url);
+            showNotification('Backup downloaded successfully!', 'success');
+        }
+        
+        function openNotebook() {
+            document.getElementById('notebookModal').style.display = 'block';
+            populateBackupsList();
+        }
+        
+        function closeNotebook() {
+            document.getElementById('notebookModal').style.display = 'none';
+        }
+        
+        function populateBackupsList() {
+            const backupsList = document.getElementById('backupsList');
+            backupsList.innerHTML = '';
+            
+            if (backupData.length === 0) {
+                backupsList.innerHTML = '<p style="text-align: center; color: var(--cds-text-secondary); padding: 2rem;">No backups found. Process some chats to see them here!</p>';
+                return;
+            }
+            
+            backupData.forEach(backup => {
+                const backupItem = document.createElement('div');
+                backupItem.className = 'backup-item';
+                backupItem.innerHTML = `
+                    <div class="backup-header">
+                        <div class="backup-title">${backup.title}</div>
+                        <div class="backup-date">${new Date(backup.date).toLocaleString()}</div>
+                    </div>
+                    <div class="backup-stats">
+                        <span>${backup.stats.messages} messages</span>
+                        <span>${backup.stats.words.toLocaleString()} words</span>
+                        <span>${backup.stats.characters.toLocaleString()} characters</span>
+                    </div>
+                    <div class="backup-preview">${backup.content.substring(0, 200)}...</div>
+                `;
+                
+                backupItem.onclick = () => viewBackup(backup);
+                backupsList.appendChild(backupItem);
+            });
+        }
+        
+        function viewBackup(backup) {
+            document.getElementById('chatContent').value = backup.content;
+            closeNotebook();
+            showNotification('Backup loaded into editor!', 'info');
+        }
+        
+        function showNotification(message, type = 'info') {
+            // Create a simple notification system using Carbon design
+            const notification = document.createElement('div');
+            notification.style.cssText = '
+                position: fixed;
+                top: 2rem;
+                right: 2rem;
+                background-color: var(--cds-support-${type === 'success' ? 'success' : type === 'warning' ? 'warning' : 'info'});
+                color: #ffffff;
+                padding: 1rem 1.5rem;
+                border-radius: 4px;
+                z-index: 10000;
+                font-size: 0.875rem;
+                max-width: 400px;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            ';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 4000);
+        }
+        
+        function importBackups() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const imported = JSON.parse(e.target.result);
+                            backupData = [...backupData, ...imported];
+                            localStorage.setItem('claudeBackups', JSON.stringify(backupData));
+                            populateBackupsList();
+                            showNotification('Backups imported successfully!', 'success');
+                        } catch (error) {
+                            showNotification('Error importing backups!', 'warning');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+        
+        function exportNotebook() {
+            const dataStr = JSON.stringify(backupData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `claude-notebook-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('Notebook exported successfully!', 'success');
+        }
+        
+        function searchBackups() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = backupData.filter(backup => 
+                backup.title.toLowerCase().includes(query) ||
+                backup.content.toLowerCase().includes(query)
+            );
+            
+            const backupsList = document.getElementById('backupsList');
+            backupsList.innerHTML = '';
+            
+            if (filtered.length === 0) {
+                backupsList.innerHTML = '<p style="text-align: center; color: var(--cds-text-secondary); padding: 2rem;">No matching backups found.</p>';
+                return;
+            }
+            
+            filtered.forEach(backup => {
+                const backupItem = document.createElement('div');
+                backupItem.className = 'backup-item';
+                backupItem.innerHTML = `
+                    <div class="backup-header">
+                        <div class="backup-title">${backup.title}</div>
+                        <div class="backup-date">${new Date(backup.date).toLocaleString()}</div>
+                    </div>
+                    <div class="backup-stats">
+                        <span>${backup.stats.messages} messages</span>
+                        <span>${backup.stats.words.toLocaleString()} words</span>
+                        <span>${backup.stats.characters.toLocaleString()} characters</span>
+                    </div>
+                    <div class="backup-preview">${backup.content.substring(0, 200)}...</div>
+                `;
+                
+                backupItem.onclick = () => viewBackup(backup);
+                backupsList.appendChild(backupItem);
+            });
+        }
+        
+        // Auto-resize textarea
+        document.getElementById('chatContent').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.max(200, this.scrollHeight) + 'px';
+        });
+        
+        // Close modal when clicking outside
+        document.getElementById('notebookModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeNotebook();
+            }
+        });
+        
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function() {
+            if (this.value.length > 2 || this.value.length === 0) {
+                searchBackups();
+            }
+        });
+        
+        // Auto-paste functionality (simulated)
+        let lastClipboard = '';
+        setInterval(async () => {
+            try {
+                if (navigator.clipboard && navigator.clipboard.readText) {
+                    const clipboardText = await navigator.clipboard.readText();
+                    if (clipboardText !== lastClipboard && clipboardText.length > 50) {
+                        lastClipboard = clipboardText;
+                        const chatInput = document.getElementById('chatContent');
+                        if (!chatInput.value.trim()) {
+                            chatInput.value = clipboardText;
+                            chatInput.style.height = 'auto';
+                            chatInput.style.height = Math.max(200, chatInput.scrollHeight) + 'px';
+                            showNotification('Chat content auto-pasted from clipboard!', 'info');
+                        }
+                    }
+                }
+            } catch (e) {
+                // Clipboard API not available or permission denied
+            }
+        }, 2000);
+    </script>
+</body>
+</html>
